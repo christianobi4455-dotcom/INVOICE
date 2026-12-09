@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SHOTBYKHRIS Invoice Studio</title>
+<meta name="claude:search" content="Invoice and quotation maker for the SHOTBYKHRIS photography and videography studio. Add services with quantities and Naira prices, and see totals, balance and a live invoice preview. Bright navy and blue design; a pricing calculator and billing tool.">
+<style>
+:root{--navy:#0b1c3f;--blue:#1257e6;--silver:#d8dde6;--mist:#f4f6fa;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--mist);color:var(--navy);font:15px/1.5 "Avenir Next","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--silver);padding:24px 12px;text-align:center}
+.brand{font:400 clamp(24px,7vw,36px)/1.3 Didot,"Bodoni 72",Georgia,serif;letter-spacing:.12em}
+.frame{display:inline-block;position:relative;padding:8px 14px}
+.frame:before,.frame:after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--blue)}
+.frame:before{top:0;left:0;border-width:2px 0 0 2px}
+.frame:after{bottom:0;right:0;border-width:0 2px 2px 0}
+.tag{font-size:11px;letter-spacing:.14em;margin-top:6px}
+main{max-width:1200px;margin:auto;padding:14px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+section,#invoice{background:#fff;border:1px solid var(--silver);border-radius:16px}
+section{padding:18px;margin-bottom:14px}
+h2{font:400 22px Didot,"Bodoni 72",Georgia,serif;margin-bottom:12px}
+.grid,.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wide,.row .d{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:600;min-width:0}
+input,select,textarea{display:block;width:100%;min-width:0;min-height:44px;margin-top:4px;padding:9px 12px;font-size:16px;font-family:inherit;color:var(--navy);background:#fff;border:1px solid var(--silver);border-radius:10px;-webkit-appearance:none;appearance:none}
+select{-webkit-appearance:auto;appearance:auto}
+:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.row{border:1px solid var(--silver);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--mist)}
+.row output{display:block;font-size:17px}
+button{font-size:14px;font-weight:600;font-family:inherit;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+button.main{background:var(--blue);color:#fff}
+.rm{border-color:var(--silver);color:#a31d35}
+#add{width:100%;border-style:dashed}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions button{flex:1 1 150px}
+#status,#warn{color:#a31d35;margin:8px 0;font-size:13px}
+.t{display:flex;justify-content:space-between;gap:12px;padding:5px 0;flex-wrap:wrap}
+.grand{border-top:2px solid var(--navy);font-size:18px;margin-top:4px}
+.bal{background:var(--blue);color:#fff;padding:10px 12px;border-radius:8px;font-size:18px}
+#invoice{overflow:hidden;align-self:start;overflow-wrap:anywhere}
+.ih{background:var(--navy);color:#fff;padding:24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+.ih .brand{font-size:26px}
+.ih h2{font-size:32px;margin:0}
+.studio{font-size:12px;color:var(--silver);margin-top:8px}
+.ib{padding:22px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-bottom:22px}
+.meta div>*,.foot div>*{display:block}
+small{color:var(--blue);font-size:12px;font-weight:600}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 40px 110px 120px;gap:8px;padding:10px 0;border-bottom:1px solid var(--silver);text-align:right;break-inside:avoid}
+.line span:first-child{text-align:left}
+.head{font-weight:700;font-size:12px;border-bottom:2px solid var(--navy)}
+.tot{max-width:340px;margin:16px 0 24px auto;break-inside:avoid}
+.foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;white-space:pre-line;break-inside:avoid}
+.thanks{text-align:center;border-top:1px solid var(--silver);margin-top:22px;padding-top:16px;font:italic 16px Georgia,serif}
+[hidden]{display:none!important}
+@media screen and (min-width:960px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+@media screen and (max-width:520px){
+.grid{grid-template-columns:minmax(0,1fr)}
+.ib,.ih{padding:18px}
+.head{display:none}
+.line{grid-template-columns:55px minmax(0,1fr) minmax(0,1fr);font-size:13px}
+.line span:first-child{grid-column:1/-1;font-weight:700}
+.line span:nth-child(2){text-align:left}
+.line span:nth-child(2):before{content:"Qty "}
+}
+@media print{
+@page{size:A4;margin:10mm}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#fff;font-size:13px}
+header,#form{display:none}
+main{display:block;padding:0;max-width:none}
+#invoice{border:0;border-radius:0;overflow:visible}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="frame"><h1 class="brand">SHOTBYKHRIS</h1></div>
+<p class="tag">VISUAL STORIES. THOUGHTFULLY CAPTURED.</p>
+</header>
+<main>
+<div id="form">
+<section>
+<h2>Client and project</h2>
+<div class="grid">
+<label>Document type<select id="type"><option>Invoice</option><option>Quotation</option></select></label>
+<label>Invoice / quote number<input id="number"></label>
+<label>Invoice date<input id="date" type="date"></label>
+<label>Due date<input id="due" type="date"></label>
+<label>Client’s full name<input id="client"></label>
+<label>Client’s phone or email<input id="contact"></label>
+<label class="wide">Project or event name<input id="project"></label>
+<label class="wide">Notes or service details<textarea id="notes" rows="3"></textarea></label>
+</div>
+</section>
+<section>
+<h2>Services</h2>
+<div id="rows"></div>
+<p id="empty" hidden>No services yet. Add one below.</p>
+<button type="button" id="add">+ Add another service</button>
+</section>
+<section>
+<h2>Charges and payment</h2>
+<div class="grid">
+<label>Additional expenses (₦)<input id="expenses" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>Discount (₦)<input id="discount" type="number" min="0" step="any" inputmode="decimal"></label>
+<label class="wide">Deposit / amount paid (₦)<input id="paid" type="number" min="0" step="any" inputmode="decimal"></label>
+</div>
+<p id="warn" role="alert"></p>
+<div id="summary"></div>
+</section>
+<section>
+<h2>Your payment details</h2>
+<div class="grid">
+<label>Bank name<input id="bank"></label>
+<label>Account name<input id="accName"></label>
+<label class="wide">Account number<input id="accNo" inputmode="numeric"></label>
+<label class="wide">Your contact line<input id="studio" value="WhatsApp 09077051367 | Instagram @ShotbyKhris_4 | Benin City"></label>
+</div>
+</section>
+<div class="actions">
+<button type="button" class="main" id="invpdf">Download invoice (PDF)</button>
+<button type="button" id="pdf">Save as PDF (print)</button>
+<button type="button" id="print">Print invoice</button>
+<button type="button" id="download">Back up data (.json)</button>
+<button type="button" id="open">Open saved data</button>
+<button type="button" id="reset">New invoice / Reset</button>
+</div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<p id="status" role="status"></p>
+<p id="hint">Send clients the PDF. The data backup is only for reopening an invoice here.</p>
+</div>
+<article id="invoice" aria-label="Invoice preview"></article>
+</main>
+<template id="tpl">
+<div class="row">
+<label class="d">Service description<input data-k="desc" placeholder="Type any service"></label>
+<label>Quantity<input data-k="qty" type="number" min="0" step="any" inputmode="decimal" value="1"></label>
+<label>Unit price (₦)<input data-k="price" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+<label>Line total<output></output></label>
+<button type="button" class="rm">Remove service</button>
+</div>
+</template>
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = ['type','number','date','due','client','contact','project','notes','expenses','discount','paid','bank','accName','accNo','studio'];
+const KEEP = ['bank','accName','accNo','studio'];
+const num = v => Math.max(0, parseFloat(v) || 0);
+const kobo = v => Math.round(num(v) * 100);
+const money = k => (k < 0 ? '−' : '') + '₦' + (Math.abs(k) / 100).toLocaleString('en-NG', {minimumFractionDigits:2, maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const val = id => esc($(id).value.trim());
+const nice = s => s ? new Date(s + 'T00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) : '—';
+const say = m => $('status').textContent = m;
+
+function services() {
+  return [...$('rows').children].map(el => {
+    const s = {el};
+    el.querySelectorAll('[data-k]').forEach(i => s[i.dataset.k] = i.value);
+    s.total = Math.round(num(s.qty) * kobo(s.price));
+    return s;
+  });
+}
+
+function update() {
+  const list = services();
+  list.forEach(s => s.el.querySelector('output').textContent = money(s.total));
+  $('empty').hidden = list.length > 0;
+
+  const sub = list.reduce((a, s) => a + s.total, 0);
+  const exp = kobo($('expenses').value), disc = kobo($('discount').value), paid = kobo($('paid').value);
+  const grand = sub + exp - disc, bal = grand - paid;
+  const quote = $('type').value === 'Quotation';
+
+  $('warn').textContent = disc > sub + exp ? 'The discount is more than the charges. Please check it.'
+    : paid > grand ? 'The amount paid is more than the grand total.' : '';
+
+  const totals = [
+    ['Services subtotal', sub], ['Additional expenses', exp], ['Discount', -disc],
+    ['Grand total', grand, 'grand'], ['Amount paid', paid],
+    [quote ? 'Balance after deposit' : 'Outstanding balance', bal, 'bal']
+  ].map(([l, v, c = '']) => `<div class="t ${c}"><span>${l}</span><b>${money(v)}</b></div>`).join('');
+  $('summary').innerHTML = totals;
+
+  const lines = list.filter(s => s.desc.trim() || s.total).map(s =>
+    `<div class="line"><span>${esc(s.desc || 'Service')}</span><span>${num(s.qty)}</span><span>${money(kobo(s.price))}</span><span>${money(s.total)}</span></div>`
+  ).join('') || '<div class="line"><span>Your services will appear here.</span></div>';
+
+  const pay = [['Bank','bank'], ['Account name','accName'], ['Account number','accNo']]
+    .filter(([, id]) => val(id)).map(([l, id]) => `<span>${l}: ${val(id)}</span>`).join('');
+
+  $('invoice').innerHTML = `
+  <div class="ih">
+    <div><div class="brand">SHOTBYKHRIS</div><div class="tag">VISUAL STORIES. THOUGHTFULLY CAPTURED.</div><div class="studio">${val('studio')}</div></div>
+    <div><h2>${quote ? 'Quotation' : 'Invoice'}</h2><div>No. ${val('number') || '—'}</div></div>
+  </div>
+  <div class="ib">
+    <div class="meta">
+      <div><small>${quote ? 'Prepared for' : 'Billed to'}</small><strong>${val('client') || 'Client name'}</strong><span>${val('contact')}</span></div>
+      <div><small>Project</small><strong>${val('project') || '—'}</strong></div>
+      <div><small>Date issued</small><span>${nice($('date').value)}</span><small>${quote ? 'Valid until' : 'Due date'}</small><span>${nice($('due').value)}</span></div>
+    </div>
+    <div class="line head"><span>Service</span><span>Qty</span><span>Unit price</span><span>Total</span></div>
+    ${lines}
+    <div class="tot">${totals}</div>
+    <div class="foot">
+      ${pay ? `<div><small>Payment information</small>${pay}</div>` : ''}
+      ${val('notes') ? `<div><small>Notes</small><span>${val('notes')}</span></div>` : ''}
+    </div>
+    <p class="thanks">Thank you for choosing SHOTBYKHRIS. It’s a pleasure to help tell your story.</p>
+  </div>`;
+}
+
+function addRow(data = {}) {
+  const row = $('tpl').content.firstElementChild.cloneNode(true);
+  row.querySelectorAll('[data-k]').forEach(i => { if (data[i.dataset.k] !== undefined) i.value = data[i.dataset.k]; });
+  row.querySelector('.rm').onclick = () => { row.remove(); update(); };
+  $('rows').append(row);
+  update();
+  return row;
+}
+
+function newInvoice() {
+  FIELDS.filter(f => !KEEP.includes(f)).forEach(f => $(f).value = '');
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  $('type').value = 'Invoice';
+  $('date').value = day;
+  $('number').value = `SBK-${day.replace(/-/g, '')}-${p(d.getHours())}${p(d.getMinutes())}`;
+  $('rows').replaceChildren();
+  say('');
+  addRow();
+}
+
+const fileName = () => `SHOTBYKHRIS ${$('number').value} ${$('client').value}`.trim().replace(/[^\p{L}\p{N}-]+/gu, '-');
+
+function printInvoice() {
+  const old = document.title;
+  document.title = fileName();
+  window.print();
+  setTimeout(() => document.title = old, 1000);
+}
+
+document.addEventListener('input', update);
+$('add').onclick = () => addRow().querySelector('input').focus();
+$('print').onclick = printInvoice;
+$('pdf').onclick = () => { say('In the print window, choose “Save as PDF”.'); printInvoice(); };
+
+// A published artifact blocks window.print() and direct downloads
+const hosted = !!window.claude?.use;
+const saver = hosted ? window.claude.use('downloads') : null;
+if (hosted) {
+  $('print').hidden = $('pdf').hidden = true;
+  $('hint').hidden = false;
+}
+
+async function saveFile(name, blob) {
+  if (hosted) {
+    const downloads = await saver;
+    if (!downloads) return say('Downloading isn’t available in this view.');
+    try {
+      await downloads.save({filename: name, data: blob});
+      say('Saved ' + name);
+    } catch (err) {
+      say(err.code === 'declined' ? 'Download cancelled.' : 'Couldn’t save here. Try opening this page in a browser.');
+    }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  say('Download started: ' + name);
+}
+
+$('download').onclick = () => {
+  const data = {
+    fields: Object.fromEntries(FIELDS.map(f => [f, $(f).value])),
+    services: services().map(({desc, qty, price}) => ({desc, qty, price}))
+  };
+  saveFile(fileName() + '.json', new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}));
+};
+
+const SERIF = 'Didot,"Bodoni 72",Georgia,serif';
+const SANS = '"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+
+function write(c, str, x, y, w, size, opt = {}) {
+  c.font = `${opt.style || ''} ${size}px ${opt.font || SANS}`;
+  c.fillStyle = opt.color || '#0b1c3f';
+  c.textAlign = opt.align || 'left';
+  for (const para of String(str).split('\n')) {
+    let line = '';
+    for (const word of para.split(' ')) {
+      const next = line ? line + ' ' + word : word;
+      if (line && c.measureText(next).width > w) {
+        c.fillText(line, x, y, w);
+        y += size * 1.45;
+        line = word;
+      } else line = next;
+    }
+    c.fillText(line, x, y, w);
+    y += size * 1.45;
+  }
+  return y;
+}
+
+function paint(c) {
+  const R = 1160, bold = {style:'bold'}, right = {align:'right'};
+  const blue = {style:'bold', color:'#1257e6'}, boldRight = {style:'bold', align:'right'};
+  const box = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+  const quote = $('type').value === 'Quotation';
+  box(0, 0, 1240, 250, '#0b1c3f');
+  write(c, 'SHOTBYKHRIS', 80, 100, 640, 54, {font:SERIF, color:'#fff'});
+  write(c, 'VISUAL STORIES. THOUGHTFULLY CAPTURED.', 80, 145, 640, 20, {color:'#fff'});
+  write(c, $('studio').value, 80, 190, 640, 20, {color:'#d8dde6'});
+  write(c, quote ? 'Quotation' : 'Invoice', R, 105, 360, 56, {font:SERIF, color:'#fff', align:'right'});
+  write(c, 'No. ' + $('number').value, R, 150, 360, 22, {color:'#fff', align:'right'});
+
+  let y = 310;
+  let a = write(c, quote ? 'Prepared for' : 'Billed to', 80, y, 380, 20, blue);
+  a = write(c, $('client').value || 'Client name', 80, a + 4, 380, 26, bold);
+  a = write(c, $('contact').value, 80, a, 380, 22);
+  let b = write(c, 'Project', 500, y, 340, 20, blue);
+  b = write(c, $('project').value || '—', 500, b + 4, 340, 26, bold);
+  let d = write(c, 'Date issued', R, y, 260, 20, {...blue, align:'right'});
+  d = write(c, nice($('date').value), R, d, 260, 22, right);
+  d = write(c, quote ? 'Valid until' : 'Due date', R, d + 8, 260, 20, {...blue, align:'right'});
+  d = write(c, nice($('due').value), R, d, 260, 22, right);
+  y = Math.max(a, b, d) + 50;
+
+  write(c, 'Service', 80, y, 500, 20, bold);
+  write(c, 'Qty', 680, y, 80, 20, boldRight);
+  write(c, 'Unit price', 900, y, 200, 20, boldRight);
+  write(c, 'Total', R, y, 240, 20, boldRight);
+  box(80, y + 14, 1080, 3, '#0b1c3f');
+  y += 56;
+  $('invoice').querySelectorAll('.line:not(.head)').forEach(row => {
+    const [desc, qty = '', price = '', total = ''] = [...row.children].map(e => e.textContent);
+    const end = write(c, desc, 80, y, 500, 22);
+    write(c, qty, 680, y, 80, 22, right);
+    write(c, price, 900, y, 205, 22, right);
+    write(c, total, R, y, 245, 22, right);
+    box(80, end - 12, 1080, 1, '#d8dde6');
+    y = end + 24;
+  });
+
+  $('invoice').querySelectorAll('.tot .t').forEach(row => {
+    const bal = row.classList.contains('bal'), grand = row.classList.contains('grand');
+    if (grand) { box(600, y - 12, 560, 3, '#0b1c3f'); y += 28; }
+    if (bal) { y += 12; box(600, y - 36, 560, 56, '#1257e6'); }
+    const color = bal ? '#fff' : '#0b1c3f', size = bal || grand ? 26 : 22;
+    write(c, row.querySelector('span').textContent, 620, y, 300, size, {color});
+    write(c, row.querySelector('b').textContent, 1145, y, 210, size, {color, style:'bold', align:'right'});
+    y += 44;
+  });
+
+  y += 30;
+  const pay = [['Bank','bank'], ['Account name','accName'], ['Account number','accNo']]
+    .filter(([, id]) => $(id).value.trim()).map(([l, id]) => `${l}: ${$(id).value}`);
+  if (pay.length) {
+    y = write(c, 'Payment information', 80, y, 1080, 20, blue);
+    y = write(c, pay.join('\n'), 80, y, 1080, 22) + 20;
+  }
+  if ($('notes').value.trim()) {
+    y = write(c, 'Notes', 80, y, 1080, 20, blue);
+    y = write(c, $('notes').value, 80, y, 1080, 22) + 20;
+  }
+  box(80, y, 1080, 1, '#d8dde6');
+  y = write(c, $('invoice').querySelector('.thanks').textContent, 620, y + 60, 1080, 24, {font:SERIF, style:'italic', align:'center'});
+  return Math.ceil(y + 50);
+}
+
+// Wraps the drawn invoice (a JPEG) in a one-page PDF
+function makePdf(canvas) {
+  const jpg = Uint8Array.from(atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]), ch => ch.charCodeAt(0));
+  const W = 595, H = (595 * canvas.height / canvas.width).toFixed(2);
+  const parts = [], offsets = [];
+  let size = 0;
+  const push = p => {
+    const bytes = typeof p === 'string' ? new TextEncoder().encode(p) : p;
+    parts.push(bytes);
+    size += bytes.length;
+  };
+  const obj = (...body) => {
+    offsets.push(size);
+    push(`${offsets.length} 0 obj\n`);
+    body.forEach(push);
+    push('\nendobj\n');
+  };
+  push('%PDF-1.4\n');
+  obj('<</Type/Catalog/Pages 2 0 R>>');
+  obj('<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
+  obj(`<</Type/XObject/Subtype/Image/Width ${canvas.width}/Height ${canvas.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`, jpg, '\nendstream');
+  const draw = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+  obj(`<</Length ${draw.length}>>\nstream\n${draw}\nendstream`);
+  const xref = size;
+  push(`xref\n0 6\n0000000000 65535 f \n${offsets.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, {type:'application/pdf'});
+}
+
+$('invpdf').onclick = () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1240;
+  canvas.height = 1754;
+  const c = canvas.getContext('2d');
+  canvas.height = Math.max(1754, paint(c));
+  c.fillStyle = '#fff';
+  c.fillRect(0, 0, 1240, canvas.height);
+  paint(c);
+  saveFile(fileName() + '.pdf', makePdf(canvas));
+};
+
+$('open').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data.fields || !Array.isArray(data.services)) throw new Error();
+    FIELDS.forEach(f => $(f).value = data.fields[f] ?? '');
+    if (!$('type').value) $('type').value = 'Invoice';
+    $('rows').replaceChildren();
+    data.services.forEach(s => addRow(s));
+    update();
+    say('Saved invoice opened.');
+  } catch {
+    say('That file isn’t a saved SHOTBYKHRIS invoice.');
+  }
+  e.target.value = '';
+};
+
+let armed = 0;
+$('reset').onclick = () => {
+  const b = $('reset');
+  if (!armed) {
+    b.textContent = 'Tap again to clear';
+    armed = setTimeout(() => { armed = 0; b.textContent = 'New invoice / Reset'; }, 3000);
+    return;
+  }
+  clearTimeout(armed);
+  armed = 0;
+  b.textContent = 'New invoice / Reset';
+  newInvoice();
+};
+
+newInvoice();
+</script>
+</body>
+</html>
